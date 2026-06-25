@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 Кинотеатр - Бронирование мест</title>
+    <style>
+        /* ======== ОСНОВНЫЕ СТИЛИ ======== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
+        }
+
+        /* ======== ШАПКА ======== */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f093fb, #f5576c, #4facfe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: none;
+        }
+
+        header p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.1rem;
+            margin-top: 5px;
+        }
+
+        /* ======== ВЫБОР ФИЛЬМА И СЕАНСА ======== */
+        .movie-selector {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .movie-selector h2 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .selector-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .selector-grid select,
+        .selector-grid input {
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .selector-grid select option {
+            background: #302b63;
+            color: #fff;
+        }
+
+        .selector-grid select:focus,
+        .selector-grid input:focus {
+            outline: none;
+            border-color: #f5576c;
+            box-shadow: 0 0 20px rgba(245, 87, 108, 0.2);
+        }
+
+        /* ======== СХЕМА ЗАЛА ======== */
+        .hall-section {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .hall-section h2 {
+            text-align: center;
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .screen {
+            width: 60%;
+            margin: 0 auto 30px;
+            height: 8px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .screen::after {
+            content: '🖥️ ЭКРАН';
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.3);
+            letter-spacing: 5px;
+        }
+
+        .hall-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 12px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .seat {
+            aspect-ratio: 1/1;
+            border-radius: 12px 12px 6px 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            color: rgba(255, 255, 255, 0.2);
+            font-weight: 700;
+            position: relative;
+        }
+
+        .seat:hover:not(.booked):not(.selected) {
+            transform: scale(1.1);
+            border-color: #4facfe;
+            box-shadow: 0 0 20px rgba(79, 172, 254, 0.3);
+        }
+
+        .seat.free {
+            background: rgba(79, 172, 254, 0.15);
+            border-color: rgba(79, 172, 254, 0.3);
+        }
+
+        .seat.free:hover {
+            background: rgba(79, 172, 254, 0.3);
+        }
+
+        .seat.selected {
+            background: rgba(245, 87, 108, 0.8);
+            border-color: #f5576c;
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(245, 87, 108, 0.4);
+            color: #fff;
+        }
+
+        .seat.booked {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.05);
+            cursor: not-allowed;
+            opacity: 0.4;
+            color: rgba(255, 255, 255, 0.1);
+        }
+
+        .seat.booked::after {
+            content: '✕';
+            position: absolute;
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.1);
+        }
+
+        .seat .row-label {
+            font-size: 0.5rem;
+            opacity: 0.3;
+        }
+
+        /* ======== ЛЕГЕНДА ======== */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .legend-item .color-box {
+            width: 25px;
+            height: 25px;
+            border-radius: 8px;
+        }
+
+        .color-box.free {
+            background: rgba(79, 172, 254, 0.3);
+            border: 2px solid rgba(79, 172, 254, 0.5);
+        }
+        .color-box.selected {
+            background: #f5576c;
+            border: 2px solid #f5576c;
+        }
+        .color-box.booked {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* ======== ИНФОРМАЦИЯ О БРОНИ ======== */
+        .booking-info {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .booking-info .info-text {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .booking-info .info-text strong {
+            color: #fff;
+            font-size: 1.2rem;
+        }
+
+        .booking-info .info-text .highlight {
+            color: #f5576c;
+        }
+
+        .btn-primary {
+            padding: 14px 40px;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            border: none;
+            border-radius: 16px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            padding: 10px 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* ======== МОИ БРОНИ ======== */
+        .my-bookings {
+            margin-top: 30px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .my-bookings h3 {
+            margin-bottom: 15px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .booking-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            border-left: 3px solid #f5576c;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .booking-item .details {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .booking-item .details strong {
+            color: #fff;
+        }
+
+        .btn-cancel {
+            padding: 6px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+        }
+
+        .btn-cancel:hover {
+            background: rgba(245, 87, 108, 0.2);
+            border-color: #f5576c;
+            color: #f5576c;
+        }
+
+        .empty-bookings {
+            color: rgba(255, 255, 255, 0.2);
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9rem;
+        }
+
+        /* ======== АНИМАЦИИ ======== */
+        @keyframes pop {
+            0% { transform: scale(0); }
+            80% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .seat.just-booked {
+            animation: pop 0.4s ease;
+        }
+
+        /* ======== АДАПТИВ ======== */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .selector-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hall-grid {
+                gap: 6px;
+                max-width: 100%;
+            }
+
+            .seat {
+                border-radius: 6px 6px 3px 3px;
+                font-size: 0.4rem;
+            }
+
+            .booking-info {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .btn-primary {
+                width: 100%;
+            }
+
+            header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        /* ======== QR КОД ======== */
+        .qr-container {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+        }
+
+        .qr-container.active {
+            display: block;
+            animation: pop 0.5s ease;
+        }
+
+        .qr-container canvas {
+            margin: 0 auto;
+            border-radius: 12px;
+            background: #fff;
+            padding: 10px;
+        }
+
+        .qr-container .ticket-info {
+            margin-top: 15px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        .qr-container .ticket-info strong {
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- ШАПКА -->
+        <header>
+            <h1>🎬 КИНОТЕАТР</h1>
+            <p>Бронирование мест онлайн</p>
+        </header>
+
+        <!-- ВЫБОР ФИЛЬМА И СЕАНСА -->
+        <div class="movie-selector">
+            <h2>🎞️ Выберите фильм и сеанс</h2>
+            <div class="selector-grid">
+                <select id="movieSelect">
+                    <option value="Аватар 3">🌌 Аватар 3</option>
+                    <option value="Дюна 2">🏜️ Дюна 2</option>
+                    <option value="Оппенгеймер">💥 Оппенгеймер</option>
+                    <option value="Барби">🎀 Барби</option>
+                    <option value="Фуриоса">🔥 Фуриоса</option>
+                </select>
+                <input type="datetime-local" id="sessionTime">
+                <input type="text" id="userName" placeholder="👤 Ваше имя" value="Гость">
+            </div>
+        </div>
+
+        <!-- СХЕМА ЗАЛА -->
+        <div class="hall-section">
+            <h2>🎯 Выберите места</h2>
+            <div class="screen"></div>
+            <div class="hall-grid" id="hallGrid">
+                <!-- Места генерируются скриптом -->
+            </div>
+
+            <!-- Легенда -->
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="color-box free"></div>
+                    <span>Свободно</span>
+                </div>
+                <div class="legend-item">
+                    <div class="color-box selected"></div>
+                    <span>Выбрано</span>
+                </div>
+                <div class="legend-item">
+                    <div class="color-box booked"></div>
+                    <span>Занято</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ИНФОРМАЦИЯ О БРОНИ -->
+        <div class="booking-info">
+            <div class="info-text">
+                <div>Выбрано мест: <strong id="selectedCount">0</strong></div>
+                <div style="margin-top: 5px; font-size: 0.9rem;">
+                    Места: <span id="selectedSeats" class="highlight">—</span>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="btn-secondary" onclick="clearSelection()">🔄 Очистить</button>
+                <button class="btn-primary" id="bookBtn" disabled onclick="bookSeats()">🎫 Забронировать</button>
+            </div>
+        </div>
+
+        <!-- QR Код билета -->
+        <div class="qr-container" id="qrContainer">
+            <h3 style="color: #fff; margin-bottom: 15px;">🎫 Ваш билет</h3>
+            <div id="qrCode"></div>
+            <div class="ticket-info" id="ticketInfo"></div>
+            <button class="btn-secondary" onclick="closeQR()" style="margin-top: 15px;">✕ Закрыть</button>
+        </div>
+
+        <!-- МОИ БРОНИ -->
+        <div class="my-bookings">
+            <h3>📋 Мои брони</h3>
+            <div id="myBookingsList">
+                <div class="empty-bookings">Нет активных броней</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Подключаем библиотеку для QR-кода -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+    <script>
+        // =============================================
+        // 1. ДАННЫЕ
+        // =============================================
+        const STORAGE_KEY = 'cinema_bookings';
+
+        // Параметры зала (10 рядов по 10 мест)
+        const ROWS = 10;
+        const COLS = 10;
+
+        // =============================================
+        // 2. РАБОТА С LOCALSTORAGE
+        // =============================================
+        function getBookings() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (data) {
+                return JSON.parse(data);
+            }
+            return [];
+        }
+
+        function saveBookings(bookings) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+        }
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+        }
+
+        // =============================================
+        // 3. СОСТОЯНИЕ
+        // =============================================
+        let selectedSeats = []; // массив { row, col }
+        let currentBookings = getBookings();
+
+        // =============================================
+        // 4. РЕНДЕРИНГ ЗАЛА
+        // =============================================
+        function renderHall() {
+            const grid = document.getElementById('hallGrid');
+            const movie = document.getElementById('movieSelect').value;
+            const session = document.getElementById('sessionTime').value;
+
+            if (!session) {
+                grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: rgba(255,255,255,0.3);">⏰ Выберите время сеанса</div>';
+                return;
+            }
+
+            // Фильтруем брони по фильму и сеансу
+            const sessionBookings = currentBookings.filter(b =>
+                b.movie === movie && b.session === session && b.status === 'active'
+            );
+
+            // Создаём сет мест
+            let html = '';
+            for (let row = 0; row < ROWS; row++) {
+                for (let col = 0; col < COLS; col++) {
+                    const seatId = `${row}-${col}`;
+                    const isBooked = sessionBookings.some(b => b.seatRow === row && b.seatCol === col);
+                    const isSelected = selectedSeats.some(s => s.row === row && s.col === col);
+
+                    let statusClass = 'free';
+                    let label = '';
+                    let disabled = '';
+
+                    if (isBooked) {
+                        statusClass = 'booked';
+                        disabled = 'disabled';
+                    } else if (isSelected) {
+                        statusClass = 'selected';
+                    }
+
+                    // Буквы для рядов (A, B, C...)
+                    const rowLetter = String.fromCharCode(65 + row);
+
+                    html += `
+                                <div class="seat ${statusClass}" 
+                                     data-row="${row}" 
+                                     data-col="${col}"
+                                     ${disabled}
+                                     onclick="toggleSeat(${row}, ${col})">
+                                    <span class="row-label">${rowLetter}${col + 1}</span>
+                                </div>
+                            `;
+                }
+            }
+
+            grid.innerHTML = html;
+            updateSelectedInfo();
+        }
+
+        // =============================================
+        // 5. ВЫБОР МЕСТ
+        // =============================================
+        function toggleSeat(row, col) {
+            const movie = document.getElementById('movieSelect').value;
+            const session = document.getElementById('sessionTime').value;
+
+            if (!session) {
+                alert('⏰ Пожалуйста, выберите время сеанса!');
+                return;
+            }
+
+            // Проверяем, не забронировано ли уже
+            const isBooked = currentBookings.some(b =>
+                b.movie === movie &&
+                b.session === session &&
+                b.seatRow === row &&
+                b.seatCol === col &&
+                b.status === 'active'
+            );
+
+            if (isBooked) {
+                alert('Это место уже забронировано!');
+                return;
+            }
+
+            const index = selectedSeats.findIndex(s => s.row === row && s.col === col);
+            if (index > -1) {
+                selectedSeats.splice(index, 1);
+            } else {
+                if (selectedSeats.length >= 10) {
+                    alert('Максимум можно выбрать 10 мест за раз');
+                    return;
+                }
+                selectedSeats.push({ row, col });
+            }
+
+            renderHall();
+        }
+
+        function clearSelection() {
+            selectedSeats = [];
+            renderHall();
+        }
+
+        function updateSelectedInfo() {
+            const count = selectedSeats.length;
+            document.getElementById('selectedCount').textContent = count;
+
+            if (count > 0) {
+                const labels = selectedSeats.map(s => {
+                    const rowLetter = String.fromCharCode(65 + s.row);
+                    return `${rowLetter}${s.col + 1}`;
+                });
+                document.getElementById('selectedSeats').textContent = labels.join(', ');
+            } else {
+                document.getElementById('selectedSeats').textContent = '—';
+            }
+
+            document.getElementById('bookBtn').disabled = count === 0;
+        }
+
+        // =============================================
+        // 6. БРОНИРОВАНИЕ
+        // =============================================
+        function bookSeats() {
+            const movie = document.getElementById('movieSelect').value;
+            const session = document.getElementById('sessionTime').value;
+            const userName = document.getElementById('userName').value.trim() || 'Гость';
+
+            if (!session) {
+                alert('⏰ Выберите время сеанса!');
+                return;
+            }
+
+            if (selectedSeats.length === 0) {
+                alert('Выберите хотя бы одно место');
+                return;
+            }
+
+            // Проверяем, не забронировали ли места уже (повторная проверка)
+            const conflicts = selectedSeats.filter(seat => {
+                return currentBookings.some(b =>
+                    b.movie === movie &&
+                    b.session === session &&
+                    b.seatRow === seat.row &&
+                    b.seatCol === seat.col &&
+                    b.status === 'active'
+                );
+            });
+
+            if (conflicts.length > 0) {
+                const labels = conflicts.map(s => {
+                    const rowLetter = String.fromCharCode(65 + s.row);
+                    return `${rowLetter}${s.col + 1}`;
+                });
+                alert(`❌ Места ${labels.join(', ')} уже забронированы!`);
+                // Обновляем зал, чтобы убрать конфликтные места из выбора
+                selectedSeats = selectedSeats.filter(s =>
+                    !conflicts.some(c => c.row === s.row && c.col === s.col)
+                );
+                renderHall();
+                return;
+            }
+
+            // Создаём брони
+            const bookingId = generateId();
+            const newBookings = selectedSeats.map(seat => ({
+                id: `${bookingId}-${seat.row}-${seat.col}`,
+                movie: movie,
+                session: session,
+                seatRow: seat.row,
+                seatCol: seat.col,
+                userName: userName,
+                status: 'active',
+                bookedAt: new Date().toISOString()
+            }));
+
+            currentBookings = [...currentBookings, ...newBookings];
+            saveBookings(currentBookings);
+
+            // Показываем QR-код
+            showQR(bookingId, movie, session, selectedSeats, userName);
+
+            selectedSeats = [];
+            renderHall();
+            renderMyBookings();
+
+            // Анимация на новых местах
+            setTimeout(() => {
+                document.querySelectorAll('.seat.just-booked').forEach(el => {
+                    el.classList.remove('just-booked');
+                });
+            }, 1000);
+        }
+
+        // =============================================
+        // 7. QR-КОД
+        // =============================================
+        function showQR(bookingId, movie, session, seats, userName) {
+            const container = document.getElementById('qrContainer');
+            const qrDiv = document.getElementById('qrCode');
+
+            // Данные для QR
+            const seatsStr = seats.map(s => {
+                const rowLetter = String.fromCharCode(65 + s.row);
+                return `${rowLetter}${s.col + 1}`;
+            }).join(', ');
+
+            const ticketData = {
+                id: bookingId,
+                movie: movie,
+                session: session,
+                seats: seatsStr,
+                user: userName,
+                date: new Date().toISOString()
+            };
+
+            // Генерируем QR
+            qrDiv.innerHTML = '';
+            new QRCode(qrDiv, {
+                text: JSON.stringify(ticketData),
+                width: 200,
+                height: 200,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            // Информация о билете
+            document.getElementById('ticketInfo').innerHTML = `
+                        <p>🎬 <strong>${movie}</strong></p>
+                        <p>🕐 ${new Date(session).toLocaleString('ru-RU')}</p>
+                        <p>💺 Места: <strong>${seatsStr}</strong></p>
+                        <p>👤 ${userName}</p>
+                    `;
+
+            container.classList.add('active');
+
+            // Прокрутка к QR
+            container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function closeQR() {
+            document.getElementById('qrContainer').classList.remove('active');
+        }
+
+        // =============================================
+        // 8. МОИ БРОНИ
+        // =============================================
+        function renderMyBookings() {
+            const list = document.getElementById('myBookingsList');
+            const userName = document.getElementById('userName').value.trim() || 'Гость';
+
+            const myBookings = currentBookings.filter(b =>
+                b.userName === userName && b.status === 'active'
+            );
+
+            if (myBookings.length === 0) {
+                list.innerHTML = '<div class="empty-bookings">Нет активных броней</div>';
+                return;
+            }
+
+            // Группируем по сеансу
+            const groups = {};
+            myBookings.forEach(b => {
+                const key = `${b.movie}|${b.session}`;
+                if (!groups[key]) {
+                    groups[key] = {
+                        movie: b.movie,
+                        session: b.session,
+                        seats: []
+                    };
+                }
+                groups[key].seats.push({
+                    row: b.seatRow,
+                    col: b.seatCol,
+                    id: b.id
+                });
+            });
+
+            list.innerHTML = Object.values(groups).map(group => {
+                const seatsStr = group.seats.map(s => {
+                    const rowLetter = String.fromCharCode(65 + s.row);
+                    return `${rowLetter}${s.col + 1}`;
+                }).join(', ');
+
+                return `
+                            <div class="booking-item">
+                                <div class="details">
+                                    <strong>${group.movie}</strong> | 
+                                    ${new Date(group.session).toLocaleString('ru-RU')} | 
+                                    💺 ${seatsStr}
+                                </div>
+                                <button class="btn-cancel" onclick="cancelBookingGroup('${group.movie}', '${group.session}')">
+                                    ❌ Отменить
+                                </button>
+                            </div>
+                        `;
+            }).join('');
+        }
+
+        function cancelBookingGroup(movie, session) {
+            const userName = document.getElementById('userName').value.trim() || 'Гость';
+
+            if (!confirm(`Отменить бронь на "${movie}" в ${new Date(session).toLocaleString('ru-RU')}?`)) {
+                return;
+            }
+
+            currentBookings = currentBookings.filter(b =>
+                !(b.movie === movie &&
+                    b.session === session &&
+                    b.userName === userName &&
+                    b.status === 'active')
+            );
+
+            saveBookings(currentBookings);
+            renderMyBookings();
+            renderHall();
+            closeQR();
+
+            alert('✅ Бронь отменена');
+        }
+
+        // =============================================
+        // 9. ОБНОВЛЕНИЕ ПРИ ИЗМЕНЕНИИ
+        // =============================================
+        document.getElementById('movieSelect').addEventListener('change', () => {
+            selectedSeats = [];
+            renderHall();
+        });
+
+        document.getElementById('sessionTime').addEventListener('change', () => {
+            selectedSeats = [];
+            renderHall();
+            renderMyBookings();
+        });
+
+        document.getElementById('userName').addEventListener('input', () => {
+            renderMyBookings();
+        });
+
+        // =============================================
+        // 10. ИНИЦИАЛИЗАЦИЯ
+        // =============================================
+        function init() {
+            // Устанавливаем время по умолчанию (завтра в 19:00)
+            const now = new Date();
+            const tomorrow = new Date(now);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            tomorrow.setHours(19, 0, 0, 0);
+
+            const localTime = new Date(tomorrow.getTime() - tomorrow.getTimezoneOffset() * 60000);
+            document.getElementById('sessionTime').value = localTime.toISOString().slice(0, 16);
+
+            renderHall();
+            renderMyBookings();
+        }
+
+        init();
+    </script>
+
+</body>
+</html>
